@@ -1,0 +1,68 @@
+{# Check status polling partial -- shows progress during alignment check #}
+
+<div id="check-status-area">
+
+  {% if check_status == 'processing' %}
+  {# Processing -- spinner + polling every 2s #}
+  <div class="card bg-base-100 shadow"
+       {% if check_id is defined and check_id %}
+       hx-get="/brands/{{ brand_id }}/check/{{ check_id }}/status"
+       hx-trigger="every 2s"
+       hx-target="#check-status-area"
+       hx-swap="outerHTML"
+       {% endif %}>
+    <div class="card-body items-center text-center py-10">
+      <span class="loading loading-spinner loading-lg text-primary"></span>
+      <h3 class="text-lg font-semibold mt-4">Analyzing your content...</h3>
+      <p class="text-base-content/60 mt-2 max-w-md">
+        Comparing your content against your brand guidelines, checking tone,
+        messaging, and visual alignment.
+      </p>
+      <progress class="progress progress-primary w-56 mt-4" value="70" max="100"></progress>
+      <p class="text-xs text-base-content/40 mt-2">This usually takes a few seconds</p>
+    </div>
+  </div>
+
+  {% elif check_status == 'completed' %}
+  {# Completed -- JS redirect to result page #}
+  {% if check_id is defined and check_id %}
+  <div class="alert alert-success">
+    <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+    </svg>
+    <span>Analysis complete! Redirecting to results...</span>
+  </div>
+  <script>
+    window.location.href = "/brands/{{ brand_id }}/check/{{ check_id }}";
+  </script>
+  {% else %}
+  <div class="alert alert-success">
+    <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+    </svg>
+    <span>Analysis complete! Refresh the page to see results.</span>
+    <a href="/brands/{{ brand_id }}/check" class="btn btn-sm btn-ghost">Refresh</a>
+  </div>
+  {% endif %}
+
+  {% elif check_status == 'failed' %}
+  {# Failed -- error message + retry link #}
+  <div class="alert alert-error">
+    <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+    </svg>
+    <div>
+      <h3 class="font-bold">Analysis failed</h3>
+      <p class="text-sm">Something went wrong. Please try again.</p>
+    </div>
+    <a href="/brands/{{ brand_id }}/check" class="btn btn-sm btn-ghost">Try Again</a>
+  </div>
+
+  {% else %}
+  {# Default / unknown state #}
+  <div class="text-center py-4 text-base-content/50">
+    <p>Submit content above to start an alignment check.</p>
+  </div>
+  {% endif %}
+
+</div>

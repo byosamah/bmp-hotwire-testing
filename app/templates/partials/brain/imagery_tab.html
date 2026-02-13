@@ -1,0 +1,91 @@
+{# Imagery Tab -- imagery style guidelines and logo usage rules #}
+
+<div class="space-y-6">
+
+  {# Imagery style guidelines #}
+  {% if imagery %}
+  <div>
+    <h3 class="text-lg font-semibold mb-4">Imagery Style</h3>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      {% for img in imagery %}
+      <div class="card bg-base-100 border border-base-300">
+        <div class="card-body">
+          <div class="flex items-start gap-3">
+            <div class="bg-primary/10 rounded-lg p-2 shrink-0">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+            </div>
+            <div>
+              <h4 class="font-semibold">{{ img.name }}</h4>
+              <p class="text-sm text-base-content/70 mt-1">{{ img.value }}</p>
+              {% if img.description %}
+              <p class="text-sm text-base-content/50 mt-2">{{ img.description }}</p>
+              {% endif %}
+              {# Confidence #}
+              <div class="flex items-center gap-2 mt-3">
+                <span class="text-xs text-base-content/40">Confidence</span>
+                <progress class="progress progress-primary w-16 h-1.5"
+                          value="{{ (img.confidence * 100)|int }}"
+                          max="100"></progress>
+                <span class="text-xs text-base-content/40">{{ (img.confidence * 100)|int }}%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  {# Logo usage rules #}
+  {% if logo_rules %}
+  <div>
+    <h3 class="text-lg font-semibold mb-4">Logo Usage Rules</h3>
+    <div class="space-y-3">
+      {% for rule in logo_rules %}
+      <div class="card bg-base-100 border border-base-300">
+        <div class="card-body p-4">
+          <div class="flex items-start gap-3">
+            <div class="bg-warning/10 rounded-lg p-2 shrink-0">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-warning" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+              </svg>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h4 class="font-semibold">{{ rule.name }}</h4>
+                <code class="text-xs bg-base-200 px-2 py-0.5 rounded">{{ rule.value }}</code>
+              </div>
+              {% if rule.description %}
+              <p class="text-sm text-base-content/60 mt-1">{{ rule.description }}</p>
+              {% endif %}
+              {# Confidence #}
+              <div class="flex items-center gap-2 mt-2">
+                <span class="text-xs text-base-content/40">Confidence</span>
+                <progress class="progress progress-primary w-16 h-1.5"
+                          value="{{ (rule.confidence * 100)|int }}"
+                          max="100"></progress>
+                <span class="text-xs text-base-content/40">{{ (rule.confidence * 100)|int }}%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  {# Empty state #}
+  {% if not imagery and not logo_rules %}
+  <div class="text-center py-8 text-base-content/50">
+    <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mx-auto mb-3 text-base-content/20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+    </svg>
+    <p>No imagery or logo guidelines extracted yet. Generate the Brand Brain first.</p>
+  </div>
+  {% endif %}
+
+</div>

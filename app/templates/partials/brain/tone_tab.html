@@ -1,0 +1,106 @@
+{# Tone Tab -- tone of voice guidelines, do/don't lists, example phrases #}
+
+{% if profile %}
+<div class="space-y-6">
+
+  {# Tone description #}
+  <div class="card bg-base-100 border border-base-300">
+    <div class="card-body">
+      <h3 class="card-title text-sm uppercase tracking-wider text-base-content/70">Voice & Tone</h3>
+      <p class="text-lg leading-relaxed mt-2">{{ profile.tone_of_voice or 'Not defined' }}</p>
+    </div>
+  </div>
+
+  {# Personality #}
+  <div class="card bg-base-100 border border-base-300">
+    <div class="card-body">
+      <h3 class="card-title text-sm uppercase tracking-wider text-base-content/70">Personality</h3>
+      <p class="leading-relaxed mt-2">{{ profile.personality or 'Not defined' }}</p>
+    </div>
+  </div>
+
+  {# Do / Don't columns #}
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    {# Do list -- green #}
+    <div class="card bg-success/5 border border-success/20">
+      <div class="card-body">
+        <h3 class="card-title text-success">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          Do This
+        </h3>
+        <ul class="space-y-3 mt-4">
+          {% if profile.do_list %}
+            {% for item in profile.do_list %}
+            <li class="flex items-start gap-3 p-2 rounded-lg bg-success/5">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-success shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+              </svg>
+              <span class="text-sm">{{ item }}</span>
+            </li>
+            {% endfor %}
+          {% else %}
+            <li class="text-base-content/50 text-sm">No guidelines defined</li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+
+    {# Don't list -- red #}
+    <div class="card bg-error/5 border border-error/20">
+      <div class="card-body">
+        <h3 class="card-title text-error">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          Avoid This
+        </h3>
+        <ul class="space-y-3 mt-4">
+          {% if profile.dont_list %}
+            {% for item in profile.dont_list %}
+            <li class="flex items-start gap-3 p-2 rounded-lg bg-error/5">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-error shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+              <span class="text-sm">{{ item }}</span>
+            </li>
+            {% endfor %}
+          {% else %}
+            <li class="text-base-content/50 text-sm">No guidelines defined</li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  {# Key Messages as example phrases #}
+  <div class="card bg-base-100 border border-base-300">
+    <div class="card-body">
+      <h3 class="card-title text-sm uppercase tracking-wider text-base-content/70">Key Messages & Phrases</h3>
+      <div class="space-y-3 mt-3">
+        {% if profile.key_messages %}
+          {% for msg in profile.key_messages %}
+          <div class="flex items-start gap-3 p-3 bg-primary/5 rounded-lg border border-primary/10">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-primary shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+            </svg>
+            <p class="font-medium italic">"{{ msg }}"</p>
+          </div>
+          {% endfor %}
+        {% else %}
+          <p class="text-base-content/50 text-sm">No key messages defined</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+</div>
+{% else %}
+<div class="text-center py-8 text-base-content/50">
+  <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mx-auto mb-3 text-base-content/20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+  </svg>
+  <p>No tone guidelines available. Generate the Brand Brain first.</p>
+</div>
+{% endif %}

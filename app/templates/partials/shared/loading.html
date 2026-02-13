@@ -1,0 +1,110 @@
+{# Loading Partial — Various loading states for HTMX requests #}
+
+{% if loading_type == 'skeleton' %}
+{# Skeleton Loading — for cards, profiles, etc. #}
+<div class="animate-pulse space-y-4">
+  {% if skeleton_type == 'card' %}
+  <div class="card bg-base-100 shadow">
+    <div class="card-body">
+      <div class="h-4 bg-base-300 rounded w-3/4"></div>
+      <div class="h-3 bg-base-300 rounded w-1/2 mt-2"></div>
+      <div class="space-y-2 mt-4">
+        <div class="h-3 bg-base-300 rounded"></div>
+        <div class="h-3 bg-base-300 rounded w-5/6"></div>
+      </div>
+    </div>
+  </div>
+
+  {% elif skeleton_type == 'table' %}
+  {% for _ in range(rows if rows else 5) %}
+  <div class="flex items-center gap-4 p-4">
+    <div class="w-10 h-10 bg-base-300 rounded-full"></div>
+    <div class="flex-1 space-y-2">
+      <div class="h-4 bg-base-300 rounded w-1/4"></div>
+      <div class="h-3 bg-base-300 rounded w-1/2"></div>
+    </div>
+    <div class="h-6 bg-base-300 rounded w-16"></div>
+  </div>
+  {% endfor %}
+
+  {% elif skeleton_type == 'profile' %}
+  <div class="flex items-center gap-4">
+    <div class="w-16 h-16 bg-base-300 rounded-full"></div>
+    <div class="space-y-2">
+      <div class="h-4 bg-base-300 rounded w-32"></div>
+      <div class="h-3 bg-base-300 rounded w-48"></div>
+    </div>
+  </div>
+
+  {% elif skeleton_type == 'list' %}
+  {% for _ in range(rows if rows else 5) %}
+  <div class="flex items-center gap-3 p-2">
+    <div class="w-8 h-8 bg-base-300 rounded"></div>
+    <div class="flex-1 h-4 bg-base-300 rounded"></div>
+  </div>
+  {% endfor %}
+
+  {% elif skeleton_type == 'text' %}
+  <div class="space-y-3">
+    <div class="h-4 bg-base-300 rounded w-full"></div>
+    <div class="h-4 bg-base-300 rounded w-5/6"></div>
+    <div class="h-4 bg-base-300 rounded w-4/6"></div>
+  </div>
+
+  {% else %}
+  {# Default skeleton #}
+  <div class="space-y-3">
+    <div class="h-4 bg-base-300 rounded w-3/4"></div>
+    <div class="h-4 bg-base-300 rounded w-1/2"></div>
+  </div>
+  {% endif %}
+</div>
+
+{% elif loading_type == 'dots' %}
+{# Loading Dots #}
+<div class="flex items-center justify-center p-4">
+  <span class="loading loading-dots loading-{{ size if size else 'md' }} text-{{ color if color else 'primary' }}"></span>
+</div>
+
+{% elif loading_type == 'bars' %}
+{# Loading Bars #}
+<div class="flex items-center justify-center p-4">
+  <span class="loading loading-bars loading-{{ size if size else 'md' }} text-{{ color if color else 'primary' }}"></span>
+</div>
+
+{% elif loading_type == 'ring' %}
+{# Loading Ring #}
+<div class="flex items-center justify-center p-4">
+  <span class="loading loading-ring loading-{{ size if size else 'md' }} text-{{ color if color else 'primary' }}"></span>
+</div>
+
+{% elif loading_type == 'full' %}
+{# Full Page Loading Overlay #}
+<div class="fixed inset-0 bg-base-100/80 flex flex-col items-center justify-center z-50">
+  <span class="loading loading-spinner loading-lg text-primary"></span>
+  {% if message %}
+  <p class="mt-4 text-base-content/60">{{ message }}</p>
+  {% endif %}
+</div>
+
+{% elif loading_type == 'inline' %}
+{# Inline Loading (for buttons, inputs) #}
+<span class="loading loading-spinner loading-{{ size if size else 'sm' }} text-{{ color if color else 'current' }}"></span>
+
+{% else %}
+{# Default: Simple Spinner #}
+<div class="flex items-center justify-center p-{{ padding if padding else '8' }}">
+  <span class="loading loading-spinner loading-{{ size if size else 'lg' }} text-{{ color if color else 'primary' }}"></span>
+  {% if message %}
+  <span class="ml-3 text-base-content/60">{{ message }}</span>
+  {% endif %}
+</div>
+{% endif %}
+
+{#
+Usage examples:
+{% include "partials/shared/loading.html" %}
+{% include "partials/shared/loading.html" with context %} — loading_type="skeleton", skeleton_type="card"
+{% include "partials/shared/loading.html" with context %} — loading_type="dots", size="lg", color="secondary"
+{% include "partials/shared/loading.html" with context %} — loading_type="full", message="Loading your data..."
+#}

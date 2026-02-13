@@ -1,0 +1,112 @@
+{# Score display card -- overall score, verdict badge, breakdown bars #}
+
+{% if check %}
+<div class="card bg-base-100 shadow">
+  <div class="card-body">
+
+    <div class="flex flex-col md:flex-row md:items-center gap-6">
+
+      {# Big score number #}
+      <div class="flex flex-col items-center justify-center p-6">
+        <div class="radial-progress text-4xl font-bold
+                    {% if check.score_overall is not none and check.score_overall >= 80 %}text-success
+                    {% elif check.score_overall is not none and check.score_overall >= 60 %}text-warning
+                    {% else %}text-error{% endif %}"
+             style="--value:{{ check.score_overall or 0 }}; --size:8rem; --thickness:0.5rem;"
+             role="progressbar">
+          {{ check.score_overall or 0 }}%
+        </div>
+
+        {# Verdict badge #}
+        <div class="mt-4">
+          {% if check.verdict == 'pass' %}
+            <span class="badge badge-success badge-lg gap-1">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+              </svg>
+              Pass
+            </span>
+          {% elif check.verdict == 'needs_work' %}
+            <span class="badge badge-warning badge-lg gap-1">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+              </svg>
+              Needs Work
+            </span>
+          {% elif check.verdict == 'fail' %}
+            <span class="badge badge-error badge-lg gap-1">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+              Fail
+            </span>
+          {% endif %}
+        </div>
+      </div>
+
+      {# Score breakdown bars #}
+      <div class="flex-1 space-y-4">
+        <h3 class="font-semibold text-sm uppercase tracking-wider text-base-content/70">Score Breakdown</h3>
+
+        {# Tone score #}
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-sm font-medium">Tone</span>
+            <span class="text-sm font-bold
+                         {% if check.score_tone is not none and check.score_tone >= 80 %}text-success
+                         {% elif check.score_tone is not none and check.score_tone >= 60 %}text-warning
+                         {% else %}text-error{% endif %}">
+              {{ check.score_tone or 0 }}%
+            </span>
+          </div>
+          <progress class="progress w-full h-3
+                          {% if check.score_tone is not none and check.score_tone >= 80 %}progress-success
+                          {% elif check.score_tone is not none and check.score_tone >= 60 %}progress-warning
+                          {% else %}progress-error{% endif %}"
+                    value="{{ check.score_tone or 0 }}" max="100"></progress>
+        </div>
+
+        {# Visual score -- only for file/image checks, not text-only #}
+        {% if check.content_type != 'text' and check.score_visual is not none %}
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-sm font-medium">Visual</span>
+            <span class="text-sm font-bold
+                         {% if check.score_visual >= 80 %}text-success
+                         {% elif check.score_visual >= 60 %}text-warning
+                         {% else %}text-error{% endif %}">
+              {{ check.score_visual }}%
+            </span>
+          </div>
+          <progress class="progress w-full h-3
+                          {% if check.score_visual >= 80 %}progress-success
+                          {% elif check.score_visual >= 60 %}progress-warning
+                          {% else %}progress-error{% endif %}"
+                    value="{{ check.score_visual }}" max="100"></progress>
+        </div>
+        {% endif %}
+
+        {# Message score #}
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-sm font-medium">Message</span>
+            <span class="text-sm font-bold
+                         {% if check.score_message is not none and check.score_message >= 80 %}text-success
+                         {% elif check.score_message is not none and check.score_message >= 60 %}text-warning
+                         {% else %}text-error{% endif %}">
+              {{ check.score_message or 0 }}%
+            </span>
+          </div>
+          <progress class="progress w-full h-3
+                          {% if check.score_message is not none and check.score_message >= 80 %}progress-success
+                          {% elif check.score_message is not none and check.score_message >= 60 %}progress-warning
+                          {% else %}progress-error{% endif %}"
+                    value="{{ check.score_message or 0 }}" max="100"></progress>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endif %}

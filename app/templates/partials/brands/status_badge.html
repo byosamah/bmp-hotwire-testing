@@ -1,0 +1,11 @@
+{# Status Badge Partial — renders a DaisyUI badge for brand status.
+   Expects `brand.status` or standalone `status` variable in context.
+#}
+{% set badge_status = status if status is defined else brand.status if brand is defined else 'draft' %}
+{% if badge_status == 'draft' %}
+  <span class="badge badge-ghost badge-sm">Draft</span>
+{% elif badge_status == 'active' %}
+  <span class="badge badge-success badge-sm">Active</span>
+{% elif badge_status == 'archived' %}
+  <span class="badge badge-warning badge-sm">Archived</span>
+{% endif %}

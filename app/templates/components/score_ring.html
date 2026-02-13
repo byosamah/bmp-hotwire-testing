@@ -1,0 +1,31 @@
+{# Score Ring Component — Radial score display using DaisyUI radial-progress #}
+{# Pass: score (0-100), size (default "8rem"), label (optional) #}
+
+{% set score_val = score if score is defined and score is not none else 0 %}
+{% set score_color = 'text-success' if score_val >= 80 else ('text-warning' if score_val >= 60 else 'text-error') %}
+{% set ring_size = size if size is defined else '8rem' %}
+
+<div class="flex flex-col items-center gap-2">
+  <div class="radial-progress {{ score_color }} font-bold"
+       style="--value:{{ score_val }}; --size:{{ ring_size }}; --thickness:4px;"
+       role="progressbar"
+       aria-valuenow="{{ score_val }}"
+       aria-valuemin="0"
+       aria-valuemax="100">
+    {{ score_val }}
+  </div>
+  {% if label is defined and label %}
+  <span class="text-sm font-medium text-base-content/70">{{ label }}</span>
+  {% endif %}
+</div>
+
+{#
+Example usage:
+{% include "components/score_ring.html" with context %}
+Pass: score=85, size="6rem", label="Brand Alignment"
+
+Color coding:
+  >= 80 = green (success)
+  >= 60 = yellow (warning)
+  < 60  = red (error)
+#}

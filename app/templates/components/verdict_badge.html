@@ -1,0 +1,49 @@
+{# Verdict Badge Component — Pass/Fail/Needs Work status indicator #}
+{# Pass: verdict ("pass", "needs_work", "fail", or None for pending) #}
+
+{% set v = verdict if verdict is defined else None %}
+
+{% if v == 'pass' %}
+<span class="badge badge-success gap-1 {{ badge_class if badge_class is defined else '' }}">
+  <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+  </svg>
+  {{ pass_label if pass_label is defined else 'Pass' }}
+</span>
+
+{% elif v == 'needs_work' %}
+<span class="badge badge-warning gap-1 {{ badge_class if badge_class is defined else '' }}">
+  <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+  </svg>
+  {{ needs_work_label if needs_work_label is defined else 'Needs Work' }}
+</span>
+
+{% elif v == 'fail' %}
+<span class="badge badge-error gap-1 {{ badge_class if badge_class is defined else '' }}">
+  <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+  </svg>
+  {{ fail_label if fail_label is defined else 'Fail' }}
+</span>
+
+{% else %}
+<span class="badge badge-ghost gap-1 {{ badge_class if badge_class is defined else '' }}">
+  <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+  </svg>
+  {{ pending_label if pending_label is defined else 'Pending' }}
+</span>
+{% endif %}
+
+{#
+Example usage:
+{% include "components/verdict_badge.html" with context %}
+Pass: verdict="pass"
+Pass: verdict="needs_work"
+Pass: verdict="fail"
+Pass: verdict=None  (shows "Pending")
+
+Custom labels:
+Pass: verdict="pass", pass_label="Approved"
+#}

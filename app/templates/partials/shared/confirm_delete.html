@@ -1,0 +1,106 @@
+{# Confirm Delete Partial — Delete confirmation dialog #}
+
+<dialog id="confirm-delete-modal" class="modal modal-open">
+  <div class="modal-box">
+    <!-- Warning Icon -->
+    <div class="flex items-center justify-center w-12 h-12 mx-auto bg-error/10 rounded-full mb-4">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-error" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+      </svg>
+    </div>
+
+    <!-- Title -->
+    <h3 class="font-bold text-lg text-center">
+      {{ title if title else 'Confirm Delete' }}
+    </h3>
+
+    <!-- Message -->
+    <p class="py-4 text-center text-base-content/70">
+      {% if item_name %}
+      Are you sure you want to delete <strong class="text-base-content">{{ item_name }}</strong>?
+      {% else %}
+      {{ message if message else 'Are you sure you want to delete this item?' }}
+      {% endif %}
+    </p>
+
+    <!-- Warning Text -->
+    {% if warning %}
+    <div class="alert alert-warning text-sm mb-4">
+      <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-5 w-5" fill="none" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+      </svg>
+      <span>{{ warning }}</span>
+    </div>
+    {% endif %}
+
+    <!-- Impact Summary -->
+    {% if impacts %}
+    <div class="bg-base-200 rounded-lg p-4 mb-4">
+      <p class="text-sm font-medium mb-2">This will also delete:</p>
+      <ul class="text-sm text-base-content/70 space-y-1">
+        {% for impact in impacts %}
+        <li class="flex items-center gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-error" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+          {{ impact }}
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+
+    <!-- Type to Confirm -->
+    {% if require_confirm_text %}
+    <div class="form-control mb-4">
+      <label class="label">
+        <span class="label-text">Type <strong>{{ confirm_text if confirm_text else 'DELETE' }}</strong> to confirm:</span>
+      </label>
+      <input type="text"
+             id="confirm-input"
+             class="input input-bordered"
+             placeholder="{{ confirm_text if confirm_text else 'DELETE' }}"
+             oninput="document.getElementById('confirm-delete-btn').disabled = this.value !== '{{ confirm_text if confirm_text else 'DELETE' }}'">
+    </div>
+    {% endif %}
+
+    <!-- Actions -->
+    <div class="modal-action justify-center gap-2">
+      <button class="btn btn-ghost"
+              onclick="document.getElementById('confirm-delete-modal').remove()">
+        Cancel
+      </button>
+      <button id="confirm-delete-btn"
+              class="btn btn-error"
+              {% if require_confirm_text %}disabled{% endif %}
+              hx-delete="{{ delete_url }}"
+              hx-target="{{ target if target else 'closest tr' }}"
+              hx-swap="{{ swap if swap else 'outerHTML swap:0.3s' }}"
+              hx-on::after-request="document.getElementById('confirm-delete-modal').remove()">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+        </svg>
+        {{ delete_label if delete_label else 'Delete' }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Backdrop -->
+  <form method="dialog" class="modal-backdrop">
+    <button onclick="document.getElementById('confirm-delete-modal').remove()">close</button>
+  </form>
+</dialog>
+
+{#
+Usage — load via HTMX into #modal-container:
+<button hx-get="/brands/123/confirm-delete" hx-target="#modal-container">Delete</button>
+
+Python endpoint returns:
+templates.TemplateResponse("partials/shared/confirm_delete.html", {
+    "request": request,
+    "item_name": brand.name,
+    "delete_url": f"/brands/{brand_id}",
+    "target": f"#brand-{brand_id}",
+    "warning": "This action cannot be undone.",
+})
+#}

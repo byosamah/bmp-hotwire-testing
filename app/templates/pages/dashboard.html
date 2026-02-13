@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard — BMP{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+
+  <!-- Page Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div>
+      <h1 class="text-3xl font-bold">Dashboard</h1>
+      <p class="text-base-content/60 mt-1">Welcome back, {{ user.name }}.</p>
+    </div>
+    <a href="/brands/new" class="btn btn-primary">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+      </svg>
+      Create Brand
+    </a>
+  </div>
+
+  <!-- Stats Row -->
+  <div class="stats stats-vertical sm:stats-horizontal shadow w-full bg-base-100">
+    <div class="stat">
+      <div class="stat-figure text-primary">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+        </svg>
+      </div>
+      <div class="stat-title">Brands</div>
+      <div class="stat-value text-primary">{{ stats.brand_count }}</div>
+      <div class="stat-desc">Active brands</div>
+    </div>
+
+    <div class="stat">
+      <div class="stat-figure text-secondary">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        </svg>
+      </div>
+      <div class="stat-title">Documents</div>
+      <div class="stat-value text-secondary">{{ stats.doc_count }}</div>
+      <div class="stat-desc">Uploaded files</div>
+    </div>
+
+    <div class="stat">
+      <div class="stat-figure text-accent">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      </div>
+      <div class="stat-title">Checks</div>
+      <div class="stat-value text-accent">{{ stats.check_count }}</div>
+      <div class="stat-desc">Content checks run</div>
+    </div>
+
+    <div class="stat">
+      <div class="stat-figure text-info">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+        </svg>
+      </div>
+      <div class="stat-title">Avg Score</div>
+      <div class="stat-value text-info">{{ stats.avg_score }}%</div>
+      <div class="stat-desc">Brand alignment</div>
+    </div>
+  </div>
+
+  <!-- Content Grid -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+    <!-- Recent Brands -->
+    <div class="card bg-base-100 shadow">
+      <div class="card-body">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="card-title text-lg">Recent Brands</h2>
+          <a href="/brands" class="btn btn-ghost btn-xs">View all</a>
+        </div>
+
+        {% if stats.recent_brands %}
+        <div class="space-y-3">
+          {% for brand in stats.recent_brands %}
+          <a href="/brands/{{ brand.id }}" class="flex items-center justify-between p-3 rounded-lg hover:bg-base-200 transition-colors">
+            <div class="flex items-center gap-3">
+              <div class="avatar placeholder">
+                <div class="bg-primary text-primary-content rounded-lg w-10 h-10">
+                  <span class="text-lg font-bold">{{ brand.name[0] | upper }}</span>
+                </div>
+              </div>
+              <div>
+                <div class="font-medium">{{ brand.name }}</div>
+                <div class="text-xs text-base-content/50">{{ brand.slug }}</div>
+              </div>
+            </div>
+            {% if brand.status == 'draft' %}
+              <span class="badge badge-ghost badge-sm">Draft</span>
+            {% elif brand.status == 'active' %}
+              <span class="badge badge-success badge-sm">Active</span>
+            {% elif brand.status == 'archived' %}
+              <span class="badge badge-warning badge-sm">Archived</span>
+            {% endif %}
+          </a>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-8">
+          <p class="text-base-content/50 mb-3">No brands yet. Time to create your first one!</p>
+          <a href="/brands/new" class="btn btn-primary btn-sm">Create Brand</a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Recent Checks -->
+    <div class="card bg-base-100 shadow">
+      <div class="card-body">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="card-title text-lg">Recent Checks</h2>
+        </div>
+
+        {% if stats.recent_checks %}
+        <div class="space-y-3">
+          {% for check in stats.recent_checks %}
+          <div class="flex items-center justify-between p-3 rounded-lg hover:bg-base-200 transition-colors">
+            <div class="flex items-center gap-3">
+              {% if check.verdict == 'pass' %}
+                <div class="badge badge-success badge-lg">Pass</div>
+              {% elif check.verdict == 'needs_work' %}
+                <div class="badge badge-warning badge-lg">Needs Work</div>
+              {% elif check.verdict == 'fail' %}
+                <div class="badge badge-error badge-lg">Fail</div>
+              {% else %}
+                <div class="badge badge-ghost badge-lg">{{ check.status | capitalize }}</div>
+              {% endif %}
+              <div>
+                <div class="font-medium">{{ check.content_type | capitalize }} Check</div>
+                <div class="text-xs text-base-content/50">
+                  Score: {{ check.score_overall or '—' }}%
+                </div>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-8">
+          <p class="text-base-content/50">No content checks yet.</p>
+          <p class="text-sm text-base-content/40 mt-1">Upload brand documents and run your first check.</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

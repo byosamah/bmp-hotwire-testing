@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Create Brand — BMP{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+
+  <!-- Back link -->
+  <a href="/brands" class="btn btn-ghost btn-sm mb-4">
+    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+    </svg>
+    Back to Brands
+  </a>
+
+  <div class="card bg-base-100 shadow">
+    <div class="card-body">
+      <h1 class="card-title text-2xl mb-6">Create a New Brand</h1>
+
+      {% if error is defined and error %}
+      <div class="alert alert-error mb-4">
+        <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span>{{ error }}</span>
+      </div>
+      {% endif %}
+
+      <form hx-post="/brands"
+            hx-indicator="#create-indicator"
+            class="space-y-6">
+
+        <!-- Brand Name -->
+        <div class="form-control w-full">
+          <label class="label" for="brand-name">
+            <span class="label-text font-medium">Brand Name <span class="text-error">*</span></span>
+          </label>
+          <input type="text"
+                 id="brand-name"
+                 name="name"
+                 value="{{ name if name is defined else '' }}"
+                 placeholder="e.g., Acme Corp, Mountain Brew Coffee"
+                 class="input input-bordered w-full"
+                 required
+                 autofocus>
+          <label class="label">
+            <span class="label-text-alt text-base-content/50">A URL-friendly slug will be generated automatically.</span>
+          </label>
+        </div>
+
+        <!-- Description -->
+        <div class="form-control w-full">
+          <label class="label" for="brand-description">
+            <span class="label-text font-medium">Description</span>
+            <span class="label-text-alt">Optional</span>
+          </label>
+          <textarea id="brand-description"
+                    name="description"
+                    placeholder="Brief description of the brand — its purpose, industry, target audience..."
+                    class="textarea textarea-bordered w-full h-32"
+                    >{{ description if description is defined else '' }}</textarea>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex items-center justify-end gap-3 pt-4">
+          <a href="/brands" class="btn btn-ghost">Cancel</a>
+          <button type="submit" class="btn btn-primary">
+            <span class="htmx-indicator" id="create-indicator">
+              <span class="loading loading-spinner loading-sm mr-2"></span>
+            </span>
+            Create Brand
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

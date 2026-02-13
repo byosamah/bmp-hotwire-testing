@@ -1,0 +1,141 @@
+{# Brand Profile Tab -- mission, vision, values, personality, tone, do/don't lists #}
+
+{% if profile %}
+<div class="space-y-6">
+
+  {# Mission & Vision cards #}
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div class="card bg-primary/5 border border-primary/20">
+      <div class="card-body">
+        <h3 class="card-title text-primary text-sm uppercase tracking-wider">Mission</h3>
+        <p class="text-base-content mt-2">{{ profile.mission or 'Not defined' }}</p>
+      </div>
+    </div>
+    <div class="card bg-secondary/5 border border-secondary/20">
+      <div class="card-body">
+        <h3 class="card-title text-secondary text-sm uppercase tracking-wider">Vision</h3>
+        <p class="text-base-content mt-2">{{ profile.vision or 'Not defined' }}</p>
+      </div>
+    </div>
+  </div>
+
+  {# Values as badges #}
+  <div class="card bg-base-100 border border-base-300">
+    <div class="card-body">
+      <h3 class="card-title text-sm uppercase tracking-wider text-base-content/70">Core Values</h3>
+      <div class="flex flex-wrap gap-2 mt-2">
+        {% if profile['values'] %}
+          {% for value in profile['values'] %}
+          <span class="badge badge-primary badge-lg">{{ value }}</span>
+          {% endfor %}
+        {% else %}
+          <span class="text-base-content/50">No values defined</span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  {# Personality #}
+  <div class="card bg-base-100 border border-base-300">
+    <div class="card-body">
+      <h3 class="card-title text-sm uppercase tracking-wider text-base-content/70">Brand Personality</h3>
+      <p class="text-base-content mt-2 text-lg leading-relaxed">{{ profile.personality or 'Not defined' }}</p>
+    </div>
+  </div>
+
+  {# Tone of Voice #}
+  <div class="card bg-base-100 border border-base-300">
+    <div class="card-body">
+      <h3 class="card-title text-sm uppercase tracking-wider text-base-content/70">Tone of Voice</h3>
+      <p class="text-base-content mt-2 leading-relaxed">{{ profile.tone_of_voice or 'Not defined' }}</p>
+    </div>
+  </div>
+
+  {# Do / Don't Lists #}
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    {# Do list #}
+    <div class="card bg-success/5 border border-success/20">
+      <div class="card-body">
+        <h3 class="card-title text-success text-sm uppercase tracking-wider">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+          </svg>
+          Do
+        </h3>
+        <ul class="space-y-2 mt-3">
+          {% if profile.do_list %}
+            {% for item in profile.do_list %}
+            <li class="flex items-start gap-2">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-success shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4" />
+              </svg>
+              <span>{{ item }}</span>
+            </li>
+            {% endfor %}
+          {% else %}
+            <li class="text-base-content/50">No guidelines defined</li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+
+    {# Don't list #}
+    <div class="card bg-error/5 border border-error/20">
+      <div class="card-body">
+        <h3 class="card-title text-error text-sm uppercase tracking-wider">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+          Don't
+        </h3>
+        <ul class="space-y-2 mt-3">
+          {% if profile.dont_list %}
+            {% for item in profile.dont_list %}
+            <li class="flex items-start gap-2">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-error shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+              <span>{{ item }}</span>
+            </li>
+            {% endfor %}
+          {% else %}
+            <li class="text-base-content/50">No guidelines defined</li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  {# Target Audience #}
+  <div class="card bg-base-100 border border-base-300">
+    <div class="card-body">
+      <h3 class="card-title text-sm uppercase tracking-wider text-base-content/70">Target Audience</h3>
+      <p class="text-base-content mt-2 leading-relaxed">{{ profile.target_audience or 'Not defined' }}</p>
+    </div>
+  </div>
+
+  {# Key Messages #}
+  <div class="card bg-base-100 border border-base-300">
+    <div class="card-body">
+      <h3 class="card-title text-sm uppercase tracking-wider text-base-content/70">Key Messages</h3>
+      <div class="space-y-3 mt-3">
+        {% if profile.key_messages %}
+          {% for msg in profile.key_messages %}
+          <div class="flex items-start gap-3">
+            <span class="badge badge-primary badge-sm mt-1">{{ loop.index }}</span>
+            <p class="text-base-content font-medium">{{ msg }}</p>
+          </div>
+          {% endfor %}
+        {% else %}
+          <p class="text-base-content/50">No key messages defined</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+</div>
+{% else %}
+<div class="text-center py-8 text-base-content/50">
+  <p>No brand profile data available. Generate the Brand Brain first.</p>
+</div>
+{% endif %}

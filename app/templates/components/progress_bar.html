@@ -1,0 +1,33 @@
+{# Progress Bar Component — Score display with label #}
+{# Pass: label, score (0-100) #}
+
+{% set score_val = score if score is defined and score is not none else 0 %}
+{% set bar_color = 'progress-success' if score_val >= 80 else ('progress-warning' if score_val >= 60 else 'progress-error') %}
+
+<div class="flex items-center gap-3">
+  {% if label is defined and label %}
+  <span class="text-sm font-medium w-24 truncate" title="{{ label }}">{{ label }}</span>
+  {% endif %}
+  <progress class="progress {{ bar_color }} flex-1 h-2"
+            value="{{ score_val }}"
+            max="100"
+            aria-valuenow="{{ score_val }}"
+            aria-valuemin="0"
+            aria-valuemax="100"></progress>
+  <span class="text-sm font-bold w-8 text-right {{ 'text-success' if score_val >= 80 else ('text-warning' if score_val >= 60 else 'text-error') }}">
+    {{ score_val }}
+  </span>
+</div>
+
+{#
+Example usage:
+{% include "components/progress_bar.html" with context %}
+Pass: label="Voice", score=85
+Pass: label="Tone", score=62
+Pass: label="Visual", score=45
+
+Color coding:
+  >= 80 = green (success)
+  >= 60 = yellow (warning)
+  < 60  = red (error)
+#}

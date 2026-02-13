@@ -1,0 +1,60 @@
+{# Modal Component — Reusable modal container #}
+{# Usage: hx-target="#modal-container" to load content into modal #}
+
+<dialog id="modal" class="modal modal-open" x-data="{ open: true }" x-show="open">
+  <div class="modal-box {{ modal_size if modal_size else 'max-w-lg' }} relative"
+       @click.outside="open = false; htmx.remove(document.getElementById('modal'))">
+
+    <!-- Close Button -->
+    <button class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2"
+            @click="open = false; htmx.remove(document.getElementById('modal'))"
+            aria-label="Close">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+      </svg>
+    </button>
+
+    <!-- Modal Header -->
+    {% if modal_title %}
+    <h3 class="font-bold text-lg mb-4">{{ modal_title }}</h3>
+    {% endif %}
+
+    <!-- Modal Content -->
+    <div class="modal-content">
+      {% block modal_content %}
+      {{ modal_body | safe if modal_body else '' }}
+      {% endblock %}
+    </div>
+
+    <!-- Modal Actions -->
+    {% if modal_actions %}
+    <div class="modal-action">
+      {{ modal_actions | safe }}
+    </div>
+    {% else %}
+    <div class="modal-action">
+      {% block modal_actions %}
+      <button class="btn btn-ghost"
+              @click="open = false; htmx.remove(document.getElementById('modal'))">
+        Cancel
+      </button>
+      {% endblock %}
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Backdrop -->
+  <form method="dialog" class="modal-backdrop">
+    <button @click="open = false; htmx.remove(document.getElementById('modal'))">close</button>
+  </form>
+</dialog>
+
+{#
+Example usage in a route:
+return templates.TemplateResponse("components/modal.html", {
+    "request": request,
+    "modal_title": "Confirm Action",
+    "modal_body": "<p>Are you sure?</p>",
+    "modal_size": "max-w-md"
+})
+#}

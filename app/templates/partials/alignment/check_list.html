@@ -1,0 +1,88 @@
+{# Recent checks list partial -- table of past alignment checks #}
+
+{% if checks %}
+<div class="overflow-x-auto">
+  <table class="table table-zebra">
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Type</th>
+        <th>Content</th>
+        <th>Score</th>
+        <th>Verdict</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for check in checks %}
+      <tr class="hover">
+        <td class="text-sm text-base-content/60 whitespace-nowrap">
+          {% if check.created_at %}
+            {{ check.created_at[:10] if check.created_at is string else 'Recent' }}
+          {% else %}
+            Recent
+          {% endif %}
+        </td>
+        <td>
+          {% if check.content_type == 'file' %}
+            <span class="badge badge-outline badge-sm">File</span>
+          {% else %}
+            <span class="badge badge-outline badge-sm">Text</span>
+          {% endif %}
+        </td>
+        <td class="max-w-xs truncate text-sm">
+          {% if check.content_text %}
+            {{ check.content_text[:80] }}{% if check.content_text|length > 80 %}...{% endif %}
+          {% elif check.original_filename %}
+            {{ check.original_filename }}
+          {% else %}
+            --
+          {% endif %}
+        </td>
+        <td>
+          {% if check.score_overall is not none %}
+            <span class="font-bold {% if check.score_overall >= 80 %}text-success{% elif check.score_overall >= 60 %}text-warning{% else %}text-error{% endif %}">
+              {{ check.score_overall }}%
+            </span>
+          {% elif check.status == 'processing' %}
+            <span class="loading loading-spinner loading-xs"></span>
+          {% else %}
+            --
+          {% endif %}
+        </td>
+        <td>
+          {% if check.verdict == 'pass' %}
+            <span class="badge badge-success badge-sm">Pass</span>
+          {% elif check.verdict == 'needs_work' %}
+            <span class="badge badge-warning badge-sm">Needs Work</span>
+          {% elif check.verdict == 'fail' %}
+            <span class="badge badge-error badge-sm">Fail</span>
+          {% elif check.status == 'processing' %}
+            <span class="badge badge-ghost badge-sm">Processing</span>
+          {% elif check.status == 'failed' %}
+            <span class="badge badge-error badge-sm">Error</span>
+          {% else %}
+            <span class="badge badge-ghost badge-sm">Pending</span>
+          {% endif %}
+        </td>
+        <td>
+          {% if check.status == 'completed' %}
+          <a href="/brands/{{ brand_id }}/check/{{ check.id }}"
+             class="btn btn-ghost btn-xs">
+            View
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+            </svg>
+          </a>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="text-center py-6 text-base-content/50">
+  <p>No content checks yet. Submit content above to get started.</p>
+</div>
+{% endif %}

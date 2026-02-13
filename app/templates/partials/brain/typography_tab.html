@@ -1,0 +1,80 @@
+{# Typography Tab -- font names, samples, and usage context #}
+
+{% if fonts %}
+<div class="space-y-6">
+  {% for font in fonts %}
+  <div class="card bg-base-100 border border-base-300">
+    <div class="card-body">
+      <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+        <div class="flex-1">
+          <div class="flex items-center gap-3 mb-2">
+            <h3 class="text-lg font-semibold">{{ font.name }}</h3>
+            <code class="text-xs bg-base-200 px-2 py-1 rounded font-mono">{{ font.value }}</code>
+          </div>
+          {% if font.description %}
+          <p class="text-sm text-base-content/60">{{ font.description }}</p>
+          {% endif %}
+
+          {# Confidence indicator #}
+          <div class="flex items-center gap-2 mt-3">
+            <span class="text-xs text-base-content/40">Confidence</span>
+            <progress class="progress progress-primary w-20 h-1.5"
+                      value="{{ (font.confidence * 100)|int }}"
+                      max="100"></progress>
+            <span class="text-xs text-base-content/40">{{ (font.confidence * 100)|int }}%</span>
+          </div>
+        </div>
+
+        {# Font sample preview #}
+        <div class="bg-base-200 rounded-lg p-4 sm:min-w-[280px]">
+          <p class="text-2xl font-bold mb-1" style="font-family: {{ font.value }}">
+            The quick brown fox
+          </p>
+          <p class="text-base" style="font-family: {{ font.value }}">
+            jumps over the lazy dog
+          </p>
+          <p class="text-sm text-base-content/60 mt-2" style="font-family: {{ font.value }}">
+            ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>
+            abcdefghijklmnopqrstuvwxyz<br>
+            0123456789 !@#$%&amp;*
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+
+  {# Typography scale preview #}
+  <div class="card bg-base-100 border border-base-300">
+    <div class="card-body">
+      <h3 class="card-title text-sm uppercase tracking-wider text-base-content/70 mb-4">Type Scale Preview</h3>
+      <div class="space-y-4">
+        {% if fonts|length > 0 %}
+        <div>
+          <span class="text-xs text-base-content/40 uppercase tracking-wider">H1 / Display</span>
+          <p class="text-4xl font-bold" style="font-family: {{ fonts[0].value }}">Brand Headline</p>
+        </div>
+        <div>
+          <span class="text-xs text-base-content/40 uppercase tracking-wider">H2 / Section</span>
+          <p class="text-2xl font-semibold" style="font-family: {{ fonts[0].value }}">Section Title</p>
+        </div>
+        <div>
+          <span class="text-xs text-base-content/40 uppercase tracking-wider">Body</span>
+          <p class="text-base leading-relaxed" style="font-family: {{ fonts[-1].value if fonts|length > 1 else fonts[0].value }}">
+            This is how body text will look in your brand communications.
+            Clear, readable, and aligned with your brand identity.
+          </p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="text-center py-8 text-base-content/50">
+  <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mx-auto mb-3 text-base-content/20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 6h16M4 12h8m-8 6h16" />
+  </svg>
+  <p>No typography data extracted yet. Generate the Brand Brain to identify your fonts.</p>
+</div>
+{% endif %}

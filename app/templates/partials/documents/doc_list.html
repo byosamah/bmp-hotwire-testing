@@ -1,0 +1,147 @@
+{# Document List Partial — table of uploaded documents + upload form.
+   Expects: brand_id, documents (list), format_file_size (function).
+   Optional: success, error messages.
+#}
+<div id="document-list-container">
+
+  {% if success is defined and success %}
+  <div class="alert alert-success shadow-lg mb-4" x-data="{ show: true }" x-show="show"
+       x-init="setTimeout(() => show = false, 4000)" x-transition>
+    <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+    </svg>
+    <span>{{ success }}</span>
+  </div>
+  {% endif %}
+
+  {% if error is defined and error %}
+  <div class="alert alert-error shadow-lg mb-4" x-data="{ show: true }" x-show="show"
+       x-init="setTimeout(() => show = false, 5000)" x-transition>
+    <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+    </svg>
+    <span>{{ error }}</span>
+  </div>
+  {% endif %}
+
+  <!-- Upload Form -->
+  {% include "partials/documents/upload_form.html" %}
+
+  <!-- Document Table -->
+  <div class="card bg-base-100 shadow mt-6">
+    <div class="card-body">
+      <h3 class="card-title text-lg mb-4">
+        Uploaded Documents
+        <span class="badge badge-ghost">{{ documents | length }}</span>
+      </h3>
+
+      {% if documents %}
+      <div class="overflow-x-auto">
+        <table class="table table-zebra">
+          <thead>
+            <tr>
+              <th>File</th>
+              <th>Category</th>
+              <th>Size</th>
+              <th>Status</th>
+              <th class="text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for doc in documents %}
+            <tr>
+              <td>
+                <div class="flex items-center gap-3">
+                  <!-- File type icon -->
+                  {% if doc.mime_type == 'application/pdf' %}
+                  <div class="avatar placeholder">
+                    <div class="bg-error/10 text-error rounded w-10 h-10">
+                      <span class="text-xs font-bold">PDF</span>
+                    </div>
+                  </div>
+                  {% elif doc.mime_type in ['image/png', 'image/jpeg', 'image/webp'] %}
+                  <div class="avatar">
+                    <div class="rounded w-10 h-10">
+                      <img src="/{{ doc.file_path }}" alt="{{ doc.original_name }}" class="object-cover" />
+                    </div>
+                  </div>
+                  {% else %}
+                  <div class="avatar placeholder">
+                    <div class="bg-base-300 text-base-content rounded w-10 h-10">
+                      <span class="text-xs">FILE</span>
+                    </div>
+                  </div>
+                  {% endif %}
+                  <div>
+                    <div class="font-medium text-sm truncate max-w-[200px]" title="{{ doc.original_name }}">
+                      {{ doc.original_name }}
+                    </div>
+                    <div class="text-xs text-base-content/40">{{ doc.mime_type }}</div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                {% if doc.category == 'strategy' %}
+                  <span class="badge badge-primary badge-sm">Strategy</span>
+                {% elif doc.category == 'visual' %}
+                  <span class="badge badge-secondary badge-sm">Visual</span>
+                {% elif doc.category == 'tone' %}
+                  <span class="badge badge-accent badge-sm">Tone</span>
+                {% elif doc.category == 'guidelines' %}
+                  <span class="badge badge-info badge-sm">Guidelines</span>
+                {% elif doc.category == 'example' %}
+                  <span class="badge badge-neutral badge-sm">Example</span>
+                {% endif %}
+              </td>
+              <td class="text-sm text-base-content/60">
+                {{ format_file_size(doc.file_size) }}
+              </td>
+              <td>
+                {% if doc.processing_status == 'completed' %}
+                  <span class="badge badge-success badge-sm gap-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                    </svg>
+                    Processed
+                  </span>
+                {% elif doc.processing_status == 'processing' %}
+                  <span class="badge badge-warning badge-sm gap-1">
+                    <span class="loading loading-spinner loading-xs"></span>
+                    Processing
+                  </span>
+                {% elif doc.processing_status == 'failed' %}
+                  <span class="badge badge-error badge-sm">Failed</span>
+                {% else %}
+                  <span class="badge badge-ghost badge-sm">Pending</span>
+                {% endif %}
+              </td>
+              <td class="text-right">
+                <button hx-delete="/brands/{{ brand_id }}/documents/{{ doc.id }}"
+                        hx-target="#document-list-container"
+                        hx-swap="innerHTML"
+                        hx-confirm="Delete '{{ doc.original_name }}'? This cannot be undone."
+                        class="btn btn-ghost btn-xs text-error hover:bg-error/10">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                  </svg>
+                </button>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <!-- Empty State -->
+      <div class="text-center py-8">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mx-auto text-base-content/20 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        </svg>
+        <p class="text-base-content/50">No documents uploaded yet.</p>
+        <p class="text-sm text-base-content/40 mt-1">Upload brand guidelines, strategy docs, visual assets, or examples above.</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+</div>

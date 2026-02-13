@@ -1,0 +1,29 @@
+# BMP - Brand Management Platform
+# FastAPI + HTMX + SurrealDB + AI
+
+# Web framework
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+
+# Templates
+jinja2==3.1.4
+
+# Session & middleware
+starlette==0.41.3
+itsdangerous==2.2.0
+python-multipart==0.0.18
+
+# Database
+surrealdb>=1.0.0
+
+# AI clients (optional - mock mode works without these)
+anthropic>=0.40.0
+google-genai>=1.5.0
+
+# File handling
+python-magic==0.4.27
+aiofiles==24.1.0
+
+# Utilities
+python-dotenv==1.0.1
+python-slugify==8.0.4

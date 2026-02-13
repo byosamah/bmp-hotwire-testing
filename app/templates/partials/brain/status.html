@@ -1,0 +1,121 @@
+{# Brain generation status partial -- polled by HTMX during processing #}
+
+<div id="brain-status">
+
+  {% if status == 'processing' %}
+  {# Processing state -- spinner + progress + polling #}
+  <div class="card bg-base-100 shadow"
+       hx-get="/brands/{{ brand.id }}/brain/status"
+       hx-trigger="every 2s"
+       hx-target="#brain-status"
+       hx-swap="outerHTML">
+    <div class="card-body items-center text-center py-12">
+      <span class="loading loading-spinner loading-lg text-primary"></span>
+      <h3 class="text-lg font-semibold mt-4">Generating Brand Brain...</h3>
+      <p class="text-base-content/60 mt-2 max-w-md">
+        Analyzing your brand documents, extracting colors, fonts, tone guidelines,
+        and building your complete brand profile.
+      </p>
+      <progress class="progress progress-primary w-64 mt-4" value="60" max="100"></progress>
+      <p class="text-xs text-base-content/40 mt-2">This usually takes 10-30 seconds</p>
+    </div>
+  </div>
+
+  {% elif status == 'completed' %}
+  {# Completed state -- show success + link to brain tabs #}
+  <div class="alert alert-success mb-6">
+    <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+    </svg>
+    <div>
+      <h3 class="font-bold">Brand Brain generated successfully!</h3>
+      <p class="text-sm">Your brand profile, colors, typography, and tone guidelines are ready.</p>
+    </div>
+    <button class="btn btn-sm btn-ghost"
+            hx-post="/brands/{{ brand.id }}/brain/generate"
+            hx-target="#brain-status"
+            hx-swap="outerHTML"
+            hx-confirm="This will regenerate the brain from scratch. Continue?">
+      Regenerate
+    </button>
+  </div>
+
+  {# Brain tabs -- only shown when completed #}
+  <div role="tablist" class="tabs tabs-lifted" x-data="{ activeTab: 'profile' }">
+    <input type="radio" name="brain_tabs" role="tab" class="tab" aria-label="Profile" checked>
+    <div role="tabpanel" class="tab-content bg-base-100 border-base-300 rounded-box p-6">
+      {% include "partials/brain/profile_tab.html" %}
+    </div>
+
+    <input type="radio" name="brain_tabs" role="tab" class="tab" aria-label="Colors">
+    <div role="tabpanel" class="tab-content bg-base-100 border-base-300 rounded-box p-6">
+      {% include "partials/brain/colors_tab.html" %}
+    </div>
+
+    <input type="radio" name="brain_tabs" role="tab" class="tab" aria-label="Typography">
+    <div role="tabpanel" class="tab-content bg-base-100 border-base-300 rounded-box p-6">
+      {% include "partials/brain/typography_tab.html" %}
+    </div>
+
+    <input type="radio" name="brain_tabs" role="tab" class="tab" aria-label="Tone">
+    <div role="tabpanel" class="tab-content bg-base-100 border-base-300 rounded-box p-6">
+      {% include "partials/brain/tone_tab.html" %}
+    </div>
+
+    <input type="radio" name="brain_tabs" role="tab" class="tab" aria-label="Imagery">
+    <div role="tabpanel" class="tab-content bg-base-100 border-base-300 rounded-box p-6">
+      {% include "partials/brain/imagery_tab.html" %}
+    </div>
+  </div>
+
+  {% elif status == 'failed' %}
+  {# Failed state -- error message + retry button #}
+  <div class="card bg-base-100 shadow">
+    <div class="card-body items-center text-center py-12">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 text-error/50" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+      </svg>
+      <h3 class="text-lg font-semibold mt-4 text-error">Brain generation failed</h3>
+      <p class="text-base-content/60 mt-2 max-w-md">
+        Something went wrong while analyzing your brand documents. This can happen if the
+        documents are corrupted or the AI service is temporarily unavailable.
+      </p>
+      <button class="btn btn-primary mt-6"
+              hx-post="/brands/{{ brand.id }}/brain/generate"
+              hx-target="#brain-status"
+              hx-swap="outerHTML">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+        </svg>
+        Try Again
+      </button>
+    </div>
+  </div>
+
+  {% else %}
+  {# Pending state -- no brain generated yet #}
+  <div class="card bg-base-100 shadow">
+    <div class="card-body items-center text-center py-16">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 text-base-content/20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+      </svg>
+      <h3 class="text-xl font-semibold mt-4">No Brand Brain yet</h3>
+      <p class="text-base-content/50 max-w-md mt-2">
+        Upload your brand documents (guidelines, style guides, tone docs) then
+        generate your Brand Brain. AI will analyze everything and extract your
+        complete brand profile.
+      </p>
+      <button class="btn btn-primary mt-6"
+              hx-post="/brands/{{ brand.id }}/brain/generate"
+              hx-target="#brain-status"
+              hx-swap="outerHTML">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+        </svg>
+        Generate Brand Brain
+      </button>
+    </div>
+  </div>
+  {% endif %}
+
+</div>

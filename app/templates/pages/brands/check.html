@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}Check Content -- BMP{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+  {# Page Header #}
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div>
+      <div class="text-sm breadcrumbs mb-1">
+        <ul>
+          <li><a href="/brands">Brands</a></li>
+          <li><a href="/brands/{{ brand_id }}">Brand</a></li>
+          <li>Content Check</li>
+        </ul>
+      </div>
+      <h1 class="text-3xl font-bold">Content Alignment Check</h1>
+      <p class="text-base-content/60 mt-1">
+        Check how well your content aligns with your brand guidelines.
+      </p>
+    </div>
+    <a href="/brands/{{ brand_id }}/brain" class="btn btn-outline btn-sm">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+      </svg>
+      View Brain
+    </a>
+  </div>
+
+  {# Check Form #}
+  <div class="card bg-base-100 shadow" id="check-form-card">
+    <div class="card-body">
+      <h2 class="card-title mb-4">Submit Content</h2>
+
+      <form hx-post="/brands/{{ brand_id }}/check"
+            hx-target="#check-result-area"
+            hx-swap="innerHTML"
+            hx-indicator="#check-spinner"
+            enctype="multipart/form-data"
+            x-data="{ mode: 'text', charCount: 0 }">
+
+        {# Toggle between text and file #}
+        <div class="tabs tabs-boxed mb-4 inline-flex">
+          <a class="tab" :class="{ 'tab-active': mode === 'text' }" @click="mode = 'text'">Paste Text</a>
+          <a class="tab" :class="{ 'tab-active': mode === 'file' }" @click="mode = 'file'">Upload File</a>
+        </div>
+
+        {# Text input #}
+        <div x-show="mode === 'text'" x-cloak>
+          <div class="form-control">
+            <label class="label">
+              <span class="label-text">Content to check</span>
+              <span class="label-text-alt" x-text="charCount + ' characters'"></span>
+            </label>
+            <textarea name="content_text"
+                      class="textarea textarea-bordered h-48 font-mono text-sm"
+                      placeholder="Paste your marketing copy, email draft, social media post, or any brand content here..."
+                      @input="charCount = $event.target.value.length"
+                      x-show="mode === 'text'"></textarea>
+          </div>
+        </div>
+
+        {# File upload #}
+        <div x-show="mode === 'file'" x-cloak>
+          <div class="form-control">
+            <label class="label">
+              <span class="label-text">Upload a document</span>
+              <span class="label-text-alt">PDF, PNG, JPG, WEBP</span>
+            </label>
+            <input type="file"
+                   name="file"
+                   accept=".pdf,.png,.jpg,.jpeg,.webp"
+                   class="file-input file-input-bordered w-full">
+            <label class="label">
+              <span class="label-text-alt text-base-content/50">Max file size: 50MB</span>
+            </label>
+          </div>
+        </div>
+
+        {# Submit #}
+        <div class="flex items-center gap-3 mt-6">
+          <button type="submit" class="btn btn-primary">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            Check Alignment
+          </button>
+          <span class="loading loading-spinner loading-sm htmx-indicator" id="check-spinner"></span>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  {# Result area -- HTMX swaps content here #}
+  <div id="check-result-area">
+    {% if processing is defined and processing %}
+      {% include "partials/alignment/check_status.html" %}
+    {% endif %}
+  </div>
+
+  {# Recent checks #}
+  <div class="card bg-base-100 shadow">
+    <div class="card-body">
+      <h2 class="card-title mb-4">Recent Checks</h2>
+      <div id="recent-checks">
+        {% include "partials/alignment/check_list.html" %}
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

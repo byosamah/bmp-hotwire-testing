@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}Your Brands — BMP{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+  <!-- Page Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div>
+      <h1 class="text-3xl font-bold">Your Brands</h1>
+      <p class="text-base-content/60 mt-1">Manage and monitor all your brand identities.</p>
+    </div>
+    <a href="/brands/new" class="btn btn-primary">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+      </svg>
+      New Brand
+    </a>
+  </div>
+
+  <!-- Brand Grid -->
+  {% if brands %}
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="brands-grid">
+    {% for brand in brands %}
+      {% include "partials/brands/brand_card.html" %}
+    {% endfor %}
+  </div>
+  {% else %}
+  <!-- Empty State -->
+  <div class="card bg-base-100 shadow">
+    <div class="card-body items-center text-center py-16">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 text-base-content/20 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+      </svg>
+      <h2 class="text-xl font-semibold mb-2">No brands yet</h2>
+      <p class="text-base-content/50 max-w-md mb-6">
+        Create your first brand to start uploading documents, building your brand brain, and checking content alignment.
+      </p>
+      <a href="/brands/new" class="btn btn-primary">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+        </svg>
+        Create Your First Brand
+      </a>
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

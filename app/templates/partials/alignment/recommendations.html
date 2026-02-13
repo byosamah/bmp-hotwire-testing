@@ -1,0 +1,125 @@
+{# Recommendations list -- grouped by severity: critical, suggestion, praise #}
+
+{% if recommendations is defined and recommendations %}
+<div class="space-y-6">
+
+  {# Critical recommendations #}
+  {% if critical %}
+  <div>
+    <h3 class="font-semibold text-error flex items-center gap-2 mb-3">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+      </svg>
+      Critical Issues ({{ critical|length }})
+    </h3>
+    <div class="space-y-3">
+      {% for rec in critical %}
+      <div class="card bg-base-100 border-l-4 border-error shadow-sm">
+        <div class="card-body p-4">
+          <div class="flex items-start gap-3">
+            <div class="bg-error/10 rounded-lg p-2 shrink-0">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-error" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+              </svg>
+            </div>
+            <div class="flex-1">
+              <div class="flex items-center gap-2 mb-1">
+                <h4 class="font-semibold">{{ rec.title }}</h4>
+                <span class="badge badge-error badge-xs">{{ rec.category }}</span>
+              </div>
+              <p class="text-sm text-base-content/70">{{ rec.description }}</p>
+              {% if rec.example %}
+              <div class="mt-2 bg-base-200 rounded-lg p-3 text-sm">
+                <span class="text-xs font-semibold text-base-content/50 uppercase">Example fix:</span>
+                <p class="mt-1 italic">{{ rec.example }}</p>
+              </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  {# Suggestions #}
+  {% if suggestions %}
+  <div>
+    <h3 class="font-semibold text-warning flex items-center gap-2 mb-3">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+      </svg>
+      Suggestions ({{ suggestions|length }})
+    </h3>
+    <div class="space-y-3">
+      {% for rec in suggestions %}
+      <div class="card bg-base-100 border-l-4 border-warning shadow-sm">
+        <div class="card-body p-4">
+          <div class="flex items-start gap-3">
+            <div class="bg-warning/10 rounded-lg p-2 shrink-0">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-warning" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <div class="flex-1">
+              <div class="flex items-center gap-2 mb-1">
+                <h4 class="font-semibold">{{ rec.title }}</h4>
+                <span class="badge badge-warning badge-xs">{{ rec.category }}</span>
+              </div>
+              <p class="text-sm text-base-content/70">{{ rec.description }}</p>
+              {% if rec.example %}
+              <div class="mt-2 bg-base-200 rounded-lg p-3 text-sm">
+                <span class="text-xs font-semibold text-base-content/50 uppercase">Example:</span>
+                <p class="mt-1 italic">{{ rec.example }}</p>
+              </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  {# Praise #}
+  {% if praises %}
+  <div>
+    <h3 class="font-semibold text-success flex items-center gap-2 mb-3">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+      </svg>
+      What's Working Well ({{ praises|length }})
+    </h3>
+    <div class="space-y-3">
+      {% for rec in praises %}
+      <div class="card bg-base-100 border-l-4 border-success shadow-sm">
+        <div class="card-body p-4">
+          <div class="flex items-start gap-3">
+            <div class="bg-success/10 rounded-lg p-2 shrink-0">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-success" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <div class="flex-1">
+              <div class="flex items-center gap-2 mb-1">
+                <h4 class="font-semibold">{{ rec.title }}</h4>
+                <span class="badge badge-success badge-xs">{{ rec.category }}</span>
+              </div>
+              <p class="text-sm text-base-content/70">{{ rec.description }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+{% else %}
+<div class="text-center py-6 text-base-content/50">
+  <p>No recommendations available for this check.</p>
+</div>
+{% endif %}

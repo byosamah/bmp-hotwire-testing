@@ -1,0 +1,228 @@
+{% extends "base.html" %}
+
+{% block title %}{{ brand.name }} — BMP{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+  <!-- Back link -->
+  <a href="/brands" class="btn btn-ghost btn-sm">
+    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+    </svg>
+    Back to Brands
+  </a>
+
+  <!-- Brand Header -->
+  <div class="card bg-base-100 shadow" id="brand-header">
+    <div class="card-body">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <div class="avatar placeholder">
+            <div class="bg-primary text-primary-content rounded-xl w-16 h-16">
+              <span class="text-2xl font-bold">{{ brand.name[0] | upper }}</span>
+            </div>
+          </div>
+          <div>
+            <h1 class="text-2xl font-bold">{{ brand.name }}</h1>
+            <div class="flex items-center gap-2 mt-1">
+              <span class="text-sm text-base-content/50">/{{ brand.slug }}</span>
+              {% include "partials/brands/status_badge.html" %}
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button hx-get="/brands/{{ brand.id }}/edit"
+                  hx-target="#brand-header"
+                  hx-swap="innerHTML"
+                  class="btn btn-outline btn-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+            </svg>
+            Edit
+          </button>
+          <button hx-delete="/brands/{{ brand.id }}"
+                  hx-confirm="Are you sure you want to archive '{{ brand.name }}'? This can be undone later."
+                  class="btn btn-outline btn-error btn-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
+            </svg>
+            Archive
+          </button>
+        </div>
+      </div>
+
+      {% if brand.description %}
+      <p class="text-base-content/70 mt-4 max-w-2xl">{{ brand.description }}</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div x-data="{ activeTab: 'overview' }">
+
+    <div class="tabs tabs-boxed bg-base-100 shadow p-1">
+      <button class="tab"
+              :class="{ 'tab-active': activeTab === 'overview' }"
+              @click="activeTab = 'overview'">
+        Overview
+      </button>
+      <button class="tab"
+              :class="{ 'tab-active': activeTab === 'documents' }"
+              @click="activeTab = 'documents'"
+              hx-get="/brands/{{ brand.id }}/documents"
+              hx-target="#tab-documents"
+              hx-trigger="click once"
+              hx-indicator="#docs-loading">
+        Documents
+        <span class="badge badge-sm ml-2">{{ brand.doc_count or 0 }}</span>
+      </button>
+      <button class="tab"
+              :class="{ 'tab-active': activeTab === 'brain' }"
+              @click="activeTab = 'brain'"
+              hx-get="/brands/{{ brand.id }}/brain"
+              hx-target="#tab-brain"
+              hx-trigger="click once"
+              hx-indicator="#brain-loading">
+        Brain
+        {% if brand.brain_status == 'completed' %}
+          <span class="badge badge-success badge-sm ml-2">Ready</span>
+        {% elif brand.brain_status == 'processing' %}
+          <span class="badge badge-warning badge-sm ml-2">Building</span>
+        {% endif %}
+      </button>
+      <button class="tab"
+              :class="{ 'tab-active': activeTab === 'check' }"
+              @click="activeTab = 'check'"
+              hx-get="/brands/{{ brand.id }}/check"
+              hx-target="#tab-check"
+              hx-trigger="click once"
+              hx-indicator="#check-loading">
+        Check Content
+      </button>
+    </div>
+
+    <!-- Tab Content -->
+    <div class="mt-6">
+
+      <!-- Overview Tab -->
+      <div :class="{ 'hidden': activeTab !== 'overview' }" class="brand-tab-panel">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="stat bg-base-100 rounded-box shadow">
+            <div class="stat-title">Documents</div>
+            <div class="stat-value text-lg">{{ brand.doc_count or 0 }}</div>
+            <div class="stat-desc">Uploaded files</div>
+          </div>
+          <div class="stat bg-base-100 rounded-box shadow">
+            <div class="stat-title">Brain Status</div>
+            <div class="stat-value text-lg">
+              {% if brand.brain_status == 'completed' %}
+                Ready
+              {% elif brand.brain_status == 'processing' %}
+                Building...
+              {% elif brand.brain_status == 'pending' %}
+                Pending
+              {% else %}
+                Not Built
+              {% endif %}
+            </div>
+            <div class="stat-desc">Brand profile</div>
+          </div>
+          <div class="stat bg-base-100 rounded-box shadow">
+            <div class="stat-title">Status</div>
+            <div class="stat-value text-lg capitalize">{{ brand.status }}</div>
+            <div class="stat-desc">Brand state</div>
+          </div>
+        </div>
+
+        {% if brand.description %}
+        <div class="card bg-base-100 shadow mt-4">
+          <div class="card-body">
+            <h3 class="font-semibold text-sm text-base-content/50 uppercase tracking-wide">Description</h3>
+            <p class="mt-2">{{ brand.description }}</p>
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- Quick Actions -->
+        <div class="card bg-base-100 shadow mt-4">
+          <div class="card-body">
+            <h3 class="font-semibold text-sm text-base-content/50 uppercase tracking-wide mb-3">Quick Actions</h3>
+            <div class="flex flex-wrap gap-3">
+              <button class="btn btn-outline btn-sm"
+                      @click="activeTab = 'documents'"
+                      hx-get="/brands/{{ brand.id }}/documents"
+                      hx-target="#tab-documents"
+                      hx-trigger="click once">
+                Upload Documents
+              </button>
+              <button class="btn btn-outline btn-sm"
+                      @click="activeTab = 'brain'"
+                      hx-get="/brands/{{ brand.id }}/brain"
+                      hx-target="#tab-brain"
+                      hx-trigger="click once">
+                Build Brand Brain
+              </button>
+              <button class="btn btn-outline btn-sm"
+                      @click="activeTab = 'check'"
+                      hx-get="/brands/{{ brand.id }}/check"
+                      hx-target="#tab-check"
+                      hx-trigger="click once">
+                Check Content
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Documents Tab -->
+      <div :class="{ 'hidden': activeTab !== 'documents' }" class="brand-tab-panel">
+        <div id="tab-documents">
+          <div class="flex justify-center py-12" id="docs-loading">
+            <span class="loading loading-spinner loading-lg text-primary htmx-indicator"></span>
+          </div>
+          <p class="text-center text-base-content/50 py-8">Click the Documents tab to load.</p>
+        </div>
+      </div>
+
+      <!-- Brain Tab -->
+      <div :class="{ 'hidden': activeTab !== 'brain' }" class="brand-tab-panel">
+        <div id="tab-brain">
+          <div class="flex justify-center py-12" id="brain-loading">
+            <span class="loading loading-spinner loading-lg text-primary htmx-indicator"></span>
+          </div>
+          <div class="card bg-base-100 shadow">
+            <div class="card-body text-center py-12">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mx-auto text-base-content/20 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+              </svg>
+              <h3 class="text-lg font-semibold">Brand Brain</h3>
+              <p class="text-base-content/50 mt-1">Upload documents first, then build your brand brain to enable content checking.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Check Content Tab -->
+      <div :class="{ 'hidden': activeTab !== 'check' }" class="brand-tab-panel">
+        <div id="tab-check">
+          <div class="flex justify-center py-12" id="check-loading">
+            <span class="loading loading-spinner loading-lg text-primary htmx-indicator"></span>
+          </div>
+          <div class="card bg-base-100 shadow">
+            <div class="card-body text-center py-12">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mx-auto text-base-content/20 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <h3 class="text-lg font-semibold">Check Content</h3>
+              <p class="text-base-content/50 mt-1">Build your brand brain first, then check content alignment here.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+{% endblock %}

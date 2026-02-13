@@ -1,0 +1,96 @@
+{# Empty State Partial — No data message with optional CTA #}
+
+<div class="flex flex-col items-center justify-center py-{{ padding if padding else '12' }} text-center {{ container_class if container_class else '' }}">
+  <!-- Icon -->
+  {% if icon %}
+  {{ icon | safe }}
+  {% elif icon_type == 'search' %}
+  <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 text-base-content/20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+  </svg>
+  {% elif icon_type == 'inbox' %}
+  <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 text-base-content/20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
+  </svg>
+  {% elif icon_type == 'folder' %}
+  <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 text-base-content/20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
+  </svg>
+  {% elif icon_type == 'brand' %}
+  <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 text-base-content/20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+  </svg>
+  {% elif icon_type == 'document' %}
+  <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 text-base-content/20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+  </svg>
+  {% elif icon_type == 'error' %}
+  <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 text-error/50" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+  </svg>
+  {% else %}
+  {# Default: Document icon #}
+  <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 text-base-content/20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+  </svg>
+  {% endif %}
+
+  <!-- Title -->
+  <h3 class="mt-4 text-lg font-semibold text-base-content/70">
+    {{ title if title else 'No data found' }}
+  </h3>
+
+  <!-- Description -->
+  {% if description %}
+  <p class="mt-2 text-sm text-base-content/50 max-w-md">
+    {{ description }}
+  </p>
+  {% endif %}
+
+  <!-- Action Button -->
+  {% if action_url or action_hx_get %}
+  <div class="mt-6">
+    <button class="btn {{ action_class if action_class else 'btn-primary' }}"
+            {% if action_hx_get %}
+            hx-get="{{ action_hx_get }}"
+            hx-target="{{ action_target if action_target else '#modal-container' }}"
+            {% elif action_url %}
+            onclick="window.location='{{ action_url }}'"
+            {% endif %}>
+      {% if action_icon %}
+      {{ action_icon | safe }}
+      {% else %}
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+      </svg>
+      {% endif %}
+      {{ action_label if action_label else 'Create New' }}
+    </button>
+  </div>
+  {% endif %}
+
+  <!-- Secondary Actions -->
+  {% if secondary_actions %}
+  <div class="mt-4 flex gap-4 text-sm">
+    {% for action in secondary_actions %}
+    <a href="{{ action.url if action.url else '#' }}"
+       class="link link-{{ action.color if action.color else 'primary' }}"
+       {% if action.hx_get %}
+       hx-get="{{ action.hx_get }}"
+       hx-target="{{ action.target if action.target else 'body' }}"
+       {% endif %}>
+      {{ action.label }}
+    </a>
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>
+
+{#
+Usage examples:
+{% include "partials/shared/empty_state.html" %}
+
+{% include "partials/shared/empty_state.html" with context %}
+Pass: title="No brands yet", description="Create your first brand to get started.",
+      icon_type="brand", action_label="Create Brand", action_url="/brands/new"
+#}

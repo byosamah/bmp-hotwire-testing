@@ -1,0 +1,99 @@
+{# Tabs Component — Tab navigation with HTMX content loading #}
+{# Usage: {% include "components/tabs.html" %} with tabs context variable #}
+
+<div class="tabs-container" x-data="{ activeTab: '{{ active_tab if active_tab else tabs[0].id if tabs else 'tab-1' }}' }">
+  <!-- Tab Navigation -->
+  <div class="tabs {{ tab_style if tab_style else 'tabs-boxed' }} {{ 'tabs-lg' if tab_size == 'lg' else 'tabs-sm' if tab_size == 'sm' else '' }} mb-4"
+       role="tablist">
+    {% for tab in tabs %}
+    <a role="tab"
+       class="tab {{ 'tab-active' if (active_tab == tab.id) or (loop.first and not active_tab) else '' }}"
+       :class="{ 'tab-active': activeTab === '{{ tab.id }}' }"
+       @click="activeTab = '{{ tab.id }}'"
+       {% if tab.url %}
+       hx-get="{{ tab.url }}"
+       hx-target="#{{ content_id if content_id else 'tab-content' }}"
+       hx-swap="innerHTML"
+       hx-push-url="{{ tab.push_url if tab.push_url else 'false' }}"
+       hx-indicator="#tab-spinner"
+       {% endif %}
+       {% if tab.disabled %}disabled{% endif %}>
+      {% if tab.icon %}
+      {{ tab.icon | safe }}
+      {% endif %}
+      {{ tab.label }}
+      {% if tab.badge %}
+      <span class="badge badge-sm badge-{{ tab.badge_type if tab.badge_type else 'neutral' }} ml-2">{{ tab.badge }}</span>
+      {% endif %}
+    </a>
+    {% endfor %}
+
+    <!-- Loading Indicator -->
+    <span class="loading loading-spinner loading-sm htmx-indicator ml-2" id="tab-spinner"></span>
+  </div>
+
+  <!-- Tab Content -->
+  <div id="{{ content_id if content_id else 'tab-content' }}"
+       class="tab-content {{ content_class if content_class else '' }}">
+    {% block tab_content %}
+    {% if initial_content %}
+    {{ initial_content | safe }}
+    {% else %}
+    {% for tab in tabs %}
+    <div x-show="activeTab === '{{ tab.id }}'" x-cloak
+         {% if tab.url and (loop.first or active_tab == tab.id) %}
+         hx-get="{{ tab.url }}"
+         hx-trigger="load"
+         hx-swap="innerHTML"
+         {% endif %}>
+      {% if tab.content %}
+      {{ tab.content | safe }}
+      {% else %}
+      {% include "partials/shared/loading.html" %}
+      {% endif %}
+    </div>
+    {% endfor %}
+    {% endif %}
+    {% endblock %}
+  </div>
+</div>
+
+{# Alternative: Lifted Tabs Style #}
+{% if lifted_style %}
+<div role="tablist" class="tabs tabs-lifted">
+  {% for tab in tabs %}
+  <input type="radio"
+         name="{{ tabs_name if tabs_name else 'lifted_tabs' }}"
+         role="tab"
+         class="tab"
+         aria-label="{{ tab.label }}"
+         {{ 'checked' if (active_tab == tab.id) or (loop.first and not active_tab) else '' }}>
+  <div role="tabpanel" class="tab-content bg-base-100 border-base-300 rounded-box p-6">
+    {% if tab.url %}
+    <div hx-get="{{ tab.url }}" hx-trigger="revealed" hx-swap="innerHTML">
+      {% include "partials/shared/loading.html" %}
+    </div>
+    {% else %}
+    {{ tab.content | safe }}
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{#
+Example usage:
+
+1. Server-side tab switching (HTMX):
+{% include "components/tabs.html" with context %}
+Pass: tabs=[
+  {"id": "overview", "label": "Overview", "url": "/project/1/overview"},
+  {"id": "tasks", "label": "Tasks", "url": "/project/1/tasks", "badge": "5"},
+], active_tab="overview", tab_style="tabs-bordered"
+
+2. Client-side tab switching (Alpine.js):
+Pass: tabs=[
+  {"id": "tab1", "label": "Tab 1", "content": "<p>Content 1</p>"},
+  {"id": "tab2", "label": "Tab 2", "content": "<p>Content 2</p>"},
+]
+#}

@@ -1,0 +1,99 @@
+{# Card Component — Reusable content card #}
+{# Supports: images, actions, badges, loading states #}
+
+<div class="card {{ card_class if card_class else 'bg-base-100 shadow-xl' }} {{ 'card-compact' if compact else '' }} {{ 'image-full' if image_full else '' }}"
+     {% if card_id %}id="{{ card_id }}"{% endif %}
+     {% if hx_get %}
+     hx-get="{{ hx_get }}"
+     hx-trigger="{{ hx_trigger if hx_trigger else 'click' }}"
+     hx-target="{{ hx_target if hx_target else '#modal-container' }}"
+     {% endif %}>
+
+  <!-- Card Image -->
+  {% if image %}
+  <figure class="{{ 'px-4 pt-4' if image_padded else '' }}">
+    <img src="{{ image }}"
+         alt="{{ image_alt if image_alt else title if title else 'Card image' }}"
+         class="{{ image_class if image_class else 'rounded-xl' if image_padded else '' }}"
+         loading="lazy">
+  </figure>
+  {% endif %}
+
+  <div class="card-body">
+    <!-- Badge -->
+    {% if badge %}
+    <div class="absolute top-2 right-2">
+      <span class="badge badge-{{ badge_type if badge_type else 'primary' }}">{{ badge }}</span>
+    </div>
+    {% endif %}
+
+    <!-- Title -->
+    {% if title %}
+    <h2 class="card-title">
+      {{ title }}
+      {% if title_badge %}
+      <span class="badge badge-{{ title_badge_type if title_badge_type else 'secondary' }}">{{ title_badge }}</span>
+      {% endif %}
+    </h2>
+    {% endif %}
+
+    <!-- Subtitle -->
+    {% if subtitle %}
+    <p class="text-sm text-base-content/60">{{ subtitle }}</p>
+    {% endif %}
+
+    <!-- Content -->
+    <div class="card-content">
+      {% block card_content %}
+      {% if content %}
+      <p>{{ content }}</p>
+      {% endif %}
+      {% endblock %}
+    </div>
+
+    <!-- Tags -->
+    {% if tags %}
+    <div class="card-tags flex flex-wrap gap-2 mt-2">
+      {% for tag in tags %}
+      <span class="badge badge-outline badge-sm">{{ tag }}</span>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Card Actions -->
+    {% if actions %}
+    <div class="card-actions justify-end mt-4">
+      {% for action in actions %}
+      <button class="btn {{ action.class if action.class else 'btn-primary' }}"
+              {% if action.hx_get %}
+              hx-get="{{ action.hx_get }}"
+              hx-target="{{ action.hx_target if action.hx_target else '#modal-container' }}"
+              {% elif action.hx_post %}
+              hx-post="{{ action.hx_post }}"
+              {% if action.hx_confirm %}hx-confirm="{{ action.hx_confirm }}"{% endif %}
+              {% elif action.href %}
+              onclick="window.location='{{ action.href }}'"
+              {% endif %}>
+        {{ action.label }}
+      </button>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Loading Overlay -->
+  {% if loading %}
+  <div class="absolute inset-0 bg-base-100/80 flex items-center justify-center rounded-2xl">
+    <span class="loading loading-spinner loading-lg"></span>
+  </div>
+  {% endif %}
+</div>
+
+{#
+Example usage:
+{% include "components/card.html" with context %}
+Pass: title="Brand Guidelines", subtitle="Updated 2 hours ago",
+      content="Core brand documentation...",
+      badge="Active", tags=["Voice", "Visual"],
+      actions=[{"label": "View", "class": "btn-primary", "href": "/brands/1"}]
+#}

@@ -1,0 +1,78 @@
+{# Combined check panel -- form + result area + recent checks list #}
+{# Loaded via HTMX into the brand detail "Check Content" tab #}
+
+{# Check Form #}
+<div class="card bg-base-100 shadow" id="check-form-card">
+  <div class="card-body">
+    <h2 class="card-title mb-4">Submit Content</h2>
+
+    <form hx-post="/brands/{{ brand.id }}/check"
+          hx-target="#check-result-area"
+          hx-swap="innerHTML"
+          hx-indicator="#check-spinner"
+          enctype="multipart/form-data"
+          x-data="{ mode: 'text', charCount: 0 }">
+
+      {# Toggle between text and file #}
+      <div class="tabs tabs-boxed mb-4 inline-flex">
+        <a class="tab" :class="{ 'tab-active': mode === 'text' }" @click="mode = 'text'">Paste Text</a>
+        <a class="tab" :class="{ 'tab-active': mode === 'file' }" @click="mode = 'file'">Upload File</a>
+      </div>
+
+      {# Text input #}
+      <div x-show="mode === 'text'" x-cloak>
+        <div class="form-control">
+          <label class="label">
+            <span class="label-text">Content to check</span>
+            <span class="label-text-alt" x-text="charCount + ' characters'"></span>
+          </label>
+          <textarea name="content_text"
+                    class="textarea textarea-bordered h-48 font-mono text-sm"
+                    placeholder="Paste your marketing copy, email draft, social media post, or any brand content here..."
+                    @input="charCount = $event.target.value.length"></textarea>
+        </div>
+      </div>
+
+      {# File upload #}
+      <div x-show="mode === 'file'" x-cloak>
+        <div class="form-control">
+          <label class="label">
+            <span class="label-text">Upload a document</span>
+            <span class="label-text-alt">PDF, PNG, JPG, WEBP</span>
+          </label>
+          <input type="file"
+                 name="file"
+                 accept=".pdf,.png,.jpg,.jpeg,.webp"
+                 class="file-input file-input-bordered w-full">
+          <label class="label">
+            <span class="label-text-alt text-base-content/50">Max file size: 50MB</span>
+          </label>
+        </div>
+      </div>
+
+      {# Submit #}
+      <div class="flex items-center gap-3 mt-6">
+        <button type="submit" class="btn btn-primary">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          Check Alignment
+        </button>
+        <span class="loading loading-spinner loading-sm htmx-indicator" id="check-spinner"></span>
+      </div>
+    </form>
+  </div>
+</div>
+
+{# Result area -- HTMX swaps content here #}
+<div id="check-result-area"></div>
+
+{# Recent checks #}
+<div class="card bg-base-100 shadow mt-6">
+  <div class="card-body">
+    <h2 class="card-title mb-4">Recent Checks</h2>
+    <div id="recent-checks">
+      {% include "partials/alignment/check_list.html" %}
+    </div>
+  </div>
+</div>

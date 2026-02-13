@@ -1,0 +1,56 @@
+{# Colors Tab -- color palette display with swatches and hex values #}
+
+{% if colors %}
+<div class="space-y-6">
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+    {% for color in colors %}
+    <div class="card bg-base-100 border border-base-300 overflow-hidden">
+      {# Color swatch #}
+      <div class="h-24 w-full" style="background-color: {{ color.value }}"></div>
+      <div class="card-body p-4">
+        <div class="flex items-center justify-between">
+          <h4 class="font-semibold">{{ color.name }}</h4>
+          <code class="text-sm bg-base-200 px-2 py-1 rounded font-mono">{{ color.value }}</code>
+        </div>
+        {% if color.description %}
+        <p class="text-sm text-base-content/60 mt-1">{{ color.description }}</p>
+        {% endif %}
+        {# Confidence indicator #}
+        <div class="flex items-center gap-2 mt-2">
+          <span class="text-xs text-base-content/40">Confidence</span>
+          <progress class="progress progress-primary w-20 h-1.5"
+                    value="{{ (color.confidence * 100)|int }}"
+                    max="100"></progress>
+          <span class="text-xs text-base-content/40">{{ (color.confidence * 100)|int }}%</span>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  {# Color palette strip preview #}
+  <div class="card bg-base-100 border border-base-300">
+    <div class="card-body">
+      <h3 class="card-title text-sm uppercase tracking-wider text-base-content/70 mb-3">Palette Overview</h3>
+      <div class="flex rounded-lg overflow-hidden h-12">
+        {% for color in colors %}
+        <div class="flex-1 relative group cursor-pointer"
+             style="background-color: {{ color.value }}"
+             title="{{ color.name }}: {{ color.value }}">
+          <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-black/30">
+            <span class="text-white text-xs font-mono font-bold">{{ color.value }}</span>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="text-center py-8 text-base-content/50">
+  <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mx-auto mb-3 text-base-content/20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" />
+  </svg>
+  <p>No colors extracted yet. Generate the Brand Brain to extract your color palette.</p>
+</div>
+{% endif %}

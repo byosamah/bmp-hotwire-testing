@@ -1,0 +1,57 @@
+{# Brand Card Partial — used in brand grid listing.
+   Expects `brand` dict in context with: id, name, description, slug, status, doc_count, brain_status
+#}
+<a href="/brands/{{ brand.id }}" class="card bg-base-100 shadow hover:shadow-lg transition-all duration-200 cursor-pointer group">
+  <div class="card-body">
+    <div class="flex items-start justify-between">
+      <div class="flex items-center gap-3">
+        <div class="avatar placeholder">
+          <div class="bg-primary text-primary-content rounded-lg w-12 h-12 group-hover:scale-105 transition-transform">
+            <span class="text-xl font-bold">{{ brand.name[0] | upper }}</span>
+          </div>
+        </div>
+        <div>
+          <h2 class="card-title text-lg">{{ brand.name }}</h2>
+          <span class="text-xs text-base-content/40">/{{ brand.slug }}</span>
+        </div>
+      </div>
+      {% with status=brand.status %}
+        {% include "partials/brands/status_badge.html" %}
+      {% endwith %}
+    </div>
+
+    {% if brand.description %}
+    <p class="text-sm text-base-content/60 mt-3 line-clamp-2">{{ brand.description }}</p>
+    {% else %}
+    <p class="text-sm text-base-content/30 mt-3 italic">No description</p>
+    {% endif %}
+
+    <div class="card-actions justify-between items-center mt-4 pt-3 border-t border-base-200">
+      <div class="flex items-center gap-3 text-xs text-base-content/50">
+        <!-- Doc count -->
+        <span class="flex items-center gap-1">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          {{ brand.doc_count if brand.doc_count is defined else 0 }} docs
+        </span>
+        <!-- Brain status -->
+        <span class="flex items-center gap-1">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+          </svg>
+          {% if brand.brain_status is defined and brand.brain_status == 'completed' %}
+            <span class="text-success">Brain ready</span>
+          {% elif brand.brain_status is defined and brand.brain_status == 'processing' %}
+            <span class="text-warning">Building...</span>
+          {% else %}
+            <span>No brain</span>
+          {% endif %}
+        </span>
+      </div>
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-base-content/30 group-hover:text-primary transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+      </svg>
+    </div>
+  </div>
+</a>

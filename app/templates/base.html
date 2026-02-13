@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}BMP — Brand Management Platform{% endblock %}</title>
+
+  <!-- DaisyUI + Tailwind -->
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@4/dist/full.min.css" rel="stylesheet" type="text/css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- HTMX -->
+  <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+
+  <!-- Alpine.js -->
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+  {% block head %}{% endblock %}
+
+  <style>
+    /* HTMX loading indicator */
+    .htmx-request .htmx-indicator { display: inline-flex; }
+    .htmx-indicator { display: none; }
+    .htmx-request.htmx-request { opacity: 0.7; transition: opacity 200ms ease-in-out; }
+
+    /* Smooth tab transitions */
+    .brand-tab-panel { min-height: 200px; }
+  </style>
+</head>
+
+<body class="min-h-screen bg-base-200 flex flex-col"
+      hx-boost="true"
+      hx-headers='{"X-CSRF-Token": "{{ request.session.csrf_token }}"}'>
+
+  <!-- Navbar -->
+  <div class="navbar bg-base-100 shadow-sm sticky top-0 z-30">
+    <div class="navbar-start">
+      <!-- Mobile menu toggle -->
+      <label for="app-drawer" class="btn btn-ghost btn-circle lg:hidden">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </label>
+      <a href="/dashboard" class="btn btn-ghost text-xl font-bold tracking-tight">
+        <span class="text-primary">BMP</span>
+      </a>
+    </div>
+
+    <div class="navbar-center hidden lg:flex">
+      {% if user %}
+      <ul class="menu menu-horizontal px-1 gap-1">
+        <li><a href="/dashboard" class="{{ 'active' if active_nav == 'dashboard' else '' }}">Dashboard</a></li>
+        <li><a href="/brands" class="{{ 'active' if active_nav == 'brands' else '' }}">Brands</a></li>
+      </ul>
+      {% endif %}
+    </div>
+
+    <div class="navbar-end gap-2">
+      {% if user %}
+        {% if org %}
+        <span class="badge badge-outline badge-sm hidden sm:inline-flex">{{ org.name }}</span>
+        {% endif %}
+
+        <div class="dropdown dropdown-end">
+          <div tabindex="0" role="button" class="btn btn-ghost btn-circle avatar placeholder">
+            <div class="bg-primary text-primary-content rounded-full w-10">
+              <span class="text-sm">{{ user.name[0]|upper if user and user.name else 'U' }}</span>
+            </div>
+          </div>
+          <ul tabindex="0" class="menu menu-sm dropdown-content mt-3 z-[1] p-2 shadow-lg bg-base-100 rounded-box w-52">
+            <li class="menu-title">
+              <span>{{ user.name if user else 'User' }}</span>
+            </li>
+            <li><a href="/brands">Brands</a></li>
+            <li><a href="/dashboard">Dashboard</a></li>
+            <li class="border-t mt-1 pt-1">
+              <button hx-post="/auth/logout" hx-swap="none" class="text-error">
+                Logout
+              </button>
+            </li>
+          </ul>
+        </div>
+      {% else %}
+        <a href="/auth/login" class="btn btn-ghost btn-sm">Login</a>
+        <a href="/auth/signup" class="btn btn-primary btn-sm">Sign Up</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Flash Messages Container -->
+  <div id="flash-container" class="toast toast-top toast-end z-50">
+    {% if error is defined and error %}
+    <div class="alert alert-error shadow-lg" x-data="{ show: true }" x-show="show"
+         x-init="setTimeout(() => show = false, 5000)" x-transition>
+      <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+      </svg>
+      <span>{{ error }}</span>
+    </div>
+    {% endif %}
+    {% if success is defined and success %}
+    <div class="alert alert-success shadow-lg" x-data="{ show: true }" x-show="show"
+         x-init="setTimeout(() => show = false, 5000)" x-transition>
+      <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+      </svg>
+      <span>{{ success }}</span>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Modal Container (HTMX loads modals here) -->
+  <div id="modal-container"></div>
+
+  <!-- Main Content -->
+  <main class="container mx-auto px-4 py-6 max-w-7xl flex-1">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer footer-center p-4 bg-base-300 text-base-content">
+    <aside>
+      <p>BMP — Brand Management Platform</p>
+    </aside>
+  </footer>
+
+  <!-- Mobile Drawer Sidebar -->
+  <div class="drawer drawer-end lg:hidden">
+    <input id="app-drawer" type="checkbox" class="drawer-toggle">
+    <div class="drawer-side z-40">
+      <label for="app-drawer" aria-label="close sidebar" class="drawer-overlay"></label>
+      <ul class="menu p-4 w-72 min-h-full bg-base-100 text-base-content">
+        <li class="menu-title"><span>Navigation</span></li>
+        <li><a href="/dashboard">Dashboard</a></li>
+        <li><a href="/brands">Brands</a></li>
+        {% if user %}
+        <li class="mt-4 border-t pt-2">
+          <button hx-post="/auth/logout" hx-swap="none" class="text-error">Logout</button>
+        </li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+
+  <!-- Re-init Alpine after HTMX body swaps (hx-boost compat) -->
+  <script>
+    document.body.addEventListener('htmx:afterSettle', function() {
+      if (window.Alpine) {
+        document.querySelectorAll('[x-data]').forEach(function(el) {
+          if (!el._x_dataStack) Alpine.initTree(el);
+        });
+      }
+    });
+
+    document.body.addEventListener('showFlash', function(evt) {
+      document.getElementById('flash-container').innerHTML = evt.detail.value;
+    });
+  </script>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,317 @@
+{# File Upload Component — Drag-and-drop with progress #}
+{# Usage: {% include "components/file_upload.html" %} with context variables #}
+
+<div class="file-upload-container"
+     x-data="fileUpload()"
+     @dragover.prevent="isDragging = true"
+     @dragleave.prevent="isDragging = false"
+     @drop.prevent="handleDrop($event)">
+
+  <!-- Upload Zone -->
+  <div class="border-2 border-dashed rounded-lg p-8 text-center transition-colors"
+       :class="isDragging ? 'border-primary bg-primary/5' : 'border-base-300 hover:border-primary'">
+
+    <!-- Icon -->
+    <div class="flex justify-center mb-4">
+      <div class="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+        </svg>
+      </div>
+    </div>
+
+    <!-- Instructions -->
+    <h3 class="font-semibold mb-1">
+      <span x-show="!isDragging">{{ title if title else 'Upload Files' }}</span>
+      <span x-show="isDragging" class="text-primary">Drop files here</span>
+    </h3>
+    <p class="text-sm text-base-content/60 mb-4">
+      {{ description if description else 'Drag and drop files here, or click to browse' }}
+    </p>
+
+    <!-- File Input -->
+    <input type="file"
+           id="{{ input_id if input_id else 'file-upload' }}"
+           name="{{ input_name if input_name else 'files' }}"
+           class="hidden"
+           {{ 'multiple' if multiple else '' }}
+           accept="{{ accept if accept else '*/*' }}"
+           @change="handleFileSelect($event)">
+
+    <label for="{{ input_id if input_id else 'file-upload' }}" class="btn btn-primary btn-outline">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+      </svg>
+      {{ button_label if button_label else 'Select Files' }}
+    </label>
+
+    <!-- Accepted Types -->
+    {% if show_accepted_types %}
+    <p class="text-xs text-base-content/40 mt-4">
+      Accepted: {{ accepted_types if accepted_types else 'All file types' }}
+      {% if max_size %}
+      | Max size: {{ max_size }}
+      {% endif %}
+    </p>
+    {% endif %}
+  </div>
+
+  <!-- File List -->
+  <div class="mt-4 space-y-2" x-show="files.length > 0">
+    <template x-for="(file, index) in files" :key="index">
+      <div class="flex items-center gap-3 p-3 bg-base-200 rounded-lg">
+        <!-- File Icon -->
+        <div class="flex-shrink-0">
+          <template x-if="isImage(file)">
+            <img :src="file.preview" class="w-10 h-10 object-cover rounded" :alt="file.name">
+          </template>
+          <template x-if="!isImage(file)">
+            <div class="w-10 h-10 bg-base-300 rounded flex items-center justify-center">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-base-content/50" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+            </div>
+          </template>
+        </div>
+
+        <!-- File Info -->
+        <div class="flex-1 min-w-0">
+          <p class="font-medium truncate" x-text="file.name"></p>
+          <p class="text-xs text-base-content/60" x-text="formatSize(file.size)"></p>
+
+          <!-- Progress Bar -->
+          <template x-if="file.uploading">
+            <progress class="progress progress-primary w-full h-1 mt-1"
+                      :value="file.progress"
+                      max="100"></progress>
+          </template>
+
+          <!-- Status -->
+          <template x-if="file.error">
+            <p class="text-xs text-error mt-1" x-text="file.error"></p>
+          </template>
+        </div>
+
+        <!-- Status Icon / Remove Button -->
+        <div class="flex-shrink-0">
+          <template x-if="file.uploaded">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-success" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+            </svg>
+          </template>
+          <template x-if="file.error">
+            <button class="btn btn-ghost btn-sm btn-circle text-error" @click="retryUpload(index)">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+            </button>
+          </template>
+          <template x-if="!file.uploaded && !file.uploading && !file.error">
+            <button class="btn btn-ghost btn-sm btn-circle" @click="removeFile(index)">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </template>
+        </div>
+      </div>
+    </template>
+  </div>
+
+  <!-- Upload Button -->
+  <div class="mt-4 flex justify-end gap-2" x-show="files.length > 0 && !allUploaded">
+    <button type="button" class="btn btn-ghost" @click="clearFiles()">
+      Clear All
+    </button>
+    <button type="button"
+            class="btn btn-primary"
+            @click="uploadFiles()"
+            :disabled="uploading">
+      <span class="loading loading-spinner" x-show="uploading"></span>
+      <span x-text="uploading ? 'Uploading...' : 'Upload ' + files.length + ' file' + (files.length > 1 ? 's' : '')"></span>
+    </button>
+  </div>
+</div>
+
+<script>
+function fileUpload() {
+  return {
+    files: [],
+    isDragging: false,
+    uploading: false,
+    uploadUrl: '{{ upload_url if upload_url else "/upload" }}',
+    maxSize: {{ max_size_bytes if max_size_bytes else 52428800 }},
+    allowedTypes: {{ allowed_types | tojson if allowed_types else '[]' }},
+
+    get allUploaded() {
+      return this.files.length > 0 && this.files.every(f => f.uploaded);
+    },
+
+    handleDrop(e) {
+      this.isDragging = false;
+      const droppedFiles = Array.from(e.dataTransfer.files);
+      this.addFiles(droppedFiles);
+    },
+
+    handleFileSelect(e) {
+      const selectedFiles = Array.from(e.target.files);
+      this.addFiles(selectedFiles);
+      e.target.value = '';
+    },
+
+    addFiles(newFiles) {
+      newFiles.forEach(file => {
+        if (file.size > this.maxSize) {
+          this.files.push({
+            name: file.name,
+            size: file.size,
+            file: file,
+            error: 'File too large (max ' + this.formatSize(this.maxSize) + ')',
+            uploaded: false,
+            uploading: false,
+            progress: 0
+          });
+          return;
+        }
+
+        if (this.allowedTypes.length > 0 && !this.allowedTypes.some(t => file.type.match(t))) {
+          this.files.push({
+            name: file.name,
+            size: file.size,
+            file: file,
+            error: 'File type not allowed',
+            uploaded: false,
+            uploading: false,
+            progress: 0
+          });
+          return;
+        }
+
+        const fileData = {
+          name: file.name,
+          size: file.size,
+          type: file.type,
+          file: file,
+          preview: null,
+          uploaded: false,
+          uploading: false,
+          progress: 0,
+          error: null
+        };
+
+        if (this.isImage({ type: file.type })) {
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            fileData.preview = e.target.result;
+          };
+          reader.readAsDataURL(file);
+        }
+
+        this.files.push(fileData);
+      });
+    },
+
+    removeFile(index) {
+      this.files.splice(index, 1);
+    },
+
+    clearFiles() {
+      this.files = [];
+    },
+
+    isImage(file) {
+      return file.type && file.type.startsWith('image/');
+    },
+
+    formatSize(bytes) {
+      if (bytes === 0) return '0 Bytes';
+      const k = 1024;
+      const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+    },
+
+    async uploadFiles() {
+      this.uploading = true;
+      for (const fileData of this.files) {
+        if (fileData.uploaded || fileData.error) continue;
+        await this.uploadFile(fileData);
+      }
+      this.uploading = false;
+
+      // Trigger HTMX event when all uploads complete
+      if (this.allUploaded) {
+        document.body.dispatchEvent(new CustomEvent('uploadsComplete'));
+      }
+    },
+
+    async uploadFile(fileData) {
+      fileData.uploading = true;
+      fileData.error = null;
+
+      const formData = new FormData();
+      formData.append('file', fileData.file);
+
+      // Include CSRF token
+      const csrfToken = document.body.getAttribute('hx-headers');
+      let headers = {};
+      if (csrfToken) {
+        try { headers = JSON.parse(csrfToken); } catch(e) {}
+      }
+
+      try {
+        const xhr = new XMLHttpRequest();
+
+        xhr.upload.onprogress = (e) => {
+          if (e.lengthComputable) {
+            fileData.progress = Math.round((e.loaded / e.total) * 100);
+          }
+        };
+
+        await new Promise((resolve, reject) => {
+          xhr.onload = () => {
+            if (xhr.status >= 200 && xhr.status < 300) {
+              fileData.uploaded = true;
+              resolve();
+            } else {
+              reject(new Error('Upload failed'));
+            }
+          };
+          xhr.onerror = () => reject(new Error('Network error'));
+
+          xhr.open('POST', this.uploadUrl);
+          // Set CSRF header
+          Object.entries(headers).forEach(([key, value]) => {
+            xhr.setRequestHeader(key, value);
+          });
+          xhr.send(formData);
+        });
+      } catch (error) {
+        fileData.error = error.message;
+      } finally {
+        fileData.uploading = false;
+      }
+    },
+
+    retryUpload(index) {
+      const fileData = this.files[index];
+      fileData.error = null;
+      fileData.progress = 0;
+      this.uploadFile(fileData);
+    }
+  };
+}
+</script>
+
+{#
+Example usage:
+{% include "components/file_upload.html" with context %}
+Pass: upload_url="/brands/1/documents/upload",
+      accept=".pdf,.doc,.docx,.txt",
+      multiple=true,
+      title="Upload Brand Documents",
+      description="PDF, Word, or text files up to 50MB",
+      max_size="50MB",
+      show_accepted_types=true,
+      accepted_types="PDF, DOC, DOCX, TXT"
+#}
